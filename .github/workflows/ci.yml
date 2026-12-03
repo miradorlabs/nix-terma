@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@4b040423529d49b1a19ba918742e0aa9aa95031a # v3.24.3
+      - name: Lock files hold no absolute path
+        run: |
+          jq -e '.nodes | has("home-manager") | not' flake.lock
+          jq -e '[.nodes[] | .locked.path? // empty | select(startswith("/"))] | length == 0' tests/flake.lock
+      - name: nix flake check
+        run: nix flake check "git+file://${PWD}" --option allow-import-from-derivation false -L
+      - name: Evaluate every release system
+        run: |
+          for sys in x86_64-linux aarch64-linux aarch64-darwin x86_64-darwin; do
+            nix eval --raw "git+file://${PWD}#packages.${sys}.default.drvPath" --option allow-import-from-derivation false
+            echo
+          done
+      - name: Home Manager checks
+        run: |
+          latest=()
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            latest=(--override-input home-manager github:nix-community/home-manager --override-input nixpkgs github:NixOS/nixpkgs/nixos-unstable)
+          fi
+          nix flake check "git+file://${PWD}?dir=tests" --override-input nix-terma "git+file://${PWD}" \
+            "${latest[@]}" --no-write-lock-file --option allow-import-from-derivation false -L
+      - name: An invalid termaPath fails evaluation
+        run: |
+          cat > "$RUNNER_TEMP/invalid.nix" <<NIX
+          let
+            tests = builtins.getFlake "git+file://${PWD}?dir=tests";
+            pkgs = tests.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
+          in
+          (tests.inputs.home-manager.lib.homeManagerConfiguration {
+            inherit pkgs;
+            modules = [
+              tests.inputs.nix-terma.homeManagerModules.default
+              {
+                home = { username = "test"; homeDirectory = if pkgs.stdenv.isDarwin then "/Users/test" else "/home/test"; stateVersion = "25.11"; };
+                programs.terma = { enable = true; termaPath = "./terma"; };
+              }
+            ];
+          }).activationPackage.drvPath
+          NIX
+          if nix eval --impure --raw --file "$RUNNER_TEMP/invalid.nix" 2> "$RUNNER_TEMP/invalid.err"; then
+            echo "::error::an invalid termaPath evaluated"; exit 1
+          fi
+          grep -F "programs.terma.termaPath must be a name on PATH or an absolute path" "$RUNNER_TEMP/invalid.err"

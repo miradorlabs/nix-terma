@@ -1,0 +1,22 @@
+{
+  "version": "0.0.0",
+  "tag": "v0.0.0",
+  "platforms": {
+    "aarch64-darwin": {
+      "url": "https://github.com/miradorlabs/terma-cli/releases/download/v0.0.0/terma_Darwin_arm64.tar.gz",
+      "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "aarch64-linux": {
+      "url": "https://github.com/miradorlabs/terma-cli/releases/download/v0.0.0/terma_Linux_arm64.tar.gz",
+      "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "x86_64-darwin": {
+      "url": "https://github.com/miradorlabs/terma-cli/releases/download/v0.0.0/terma_Darwin_x86_64.tar.gz",
+      "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "x86_64-linux": {
+      "url": "https://github.com/miradorlabs/terma-cli/releases/download/v0.0.0/terma_Linux_x86_64.tar.gz",
+      "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  }
+}
