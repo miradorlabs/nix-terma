@@ -36,6 +36,7 @@ let
   claudeSettings = configs.mkClaudeSettings { inherit (cfg) termaPath relayAddr; };
   codexHooks = configs.mkCodexHooks { inherit (cfg) termaPath; };
   antigravityHooks = configs.mkAntigravityHooks { inherit (cfg) termaPath; };
+  museSettings = configs.mkMuseSettings { inherit (cfg) termaPath; };
 
   jsonFile = name: value: (pkgs.formats.json { }).generate name value;
 
@@ -170,6 +171,10 @@ in
       omp = {
         enable = agentOption "Install ~/.omp/agent/extensions/terma-omp.ts. ~/.omp/agent/.env stays writable for terma setup.";
       };
+      muse = {
+        enable = agentOption "Turn on Muse Code. terma setup merges its hooks into ~/.config/muse/settings.json unless manageFile is set.";
+        manageFile = manageFileOption "Write ~/.config/muse/settings.json read-only instead of leaving it for terma setup.";
+      };
     };
   };
 
@@ -200,6 +205,7 @@ in
             lib.optional (cfg.agents.claude.enable && !claudeUpstream && !cfg.agents.claude.manageFile) "programs.terma.agents.claude: programs.claude-code is disabled, so Home Manager writes no ~/.claude/settings.json. Run terma setup to merge Terma's settings into it, or set programs.terma.agents.claude.manageFile = true."
             ++ lib.optional (cfg.agents.codex.enable && !codexUpstream && !cfg.agents.codex.manageFile) "programs.terma.agents.codex: programs.codex is disabled (or this Home Manager version lacks programs.codex.hooks), so Home Manager writes no ~/.codex/hooks.json. Run terma setup to merge Terma's hooks into it, or set programs.terma.agents.codex.manageFile = true."
             ++ lib.optional (cfg.agents.antigravity.enable && !cfg.agents.antigravity.manageFile) "programs.terma.agents.antigravity: Home Manager writes no ~/.gemini/config/hooks.json. Run terma setup to merge Terma's hooks into it, or set programs.terma.agents.antigravity.manageFile = true."
+            ++ lib.optional (cfg.agents.muse.enable && !cfg.agents.muse.manageFile) "programs.terma.agents.muse: Home Manager writes no ~/.config/muse/settings.json. Run terma setup to merge Terma's hooks into it, or set programs.terma.agents.muse.manageFile = true."
             ++ lib.optionals (cfg.agents.copilot.enable && cfg.agents.copilot.shells != null) (
               map (
                 shell: "programs.terma.agents.copilot.shells lists ${shell}, but programs.${shell} is disabled, so Home Manager adds no Copilot launcher there. terma setup can add it to your own startup file."
@@ -231,6 +237,9 @@ in
         })
         (lib.mkIf (cfg.agents.antigravity.enable && cfg.agents.antigravity.manageFile) {
           home.file.".gemini/config/hooks.json".source = jsonFile "antigravity-hooks.json" antigravityHooks;
+        })
+        (lib.mkIf (cfg.agents.muse.enable && cfg.agents.muse.manageFile) {
+          xdg.configFile."muse/settings.json".source = jsonFile "muse-settings.json" museSettings;
         })
 
         (lib.mkIf (wireShell "zsh") {

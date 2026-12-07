@@ -35,6 +35,7 @@ let
     copilot.enable = true;
     pi.enable = true;
     omp.enable = true;
+    muse.enable = true;
   };
 
   dropInTargets = [
@@ -126,6 +127,10 @@ let
               enable = true;
               manageFile = true;
             };
+            muse = {
+              enable = true;
+              manageFile = true;
+            };
           };
         };
       }
@@ -141,6 +146,22 @@ let
             claude.enable = true;
             codex.enable = true;
             antigravity.enable = true;
+            muse.enable = true;
+          };
+        };
+      }
+    ];
+  };
+
+  customXdg = hm {
+    modules = [
+      {
+        xdg.configHome = "${testHome}/cfg";
+        programs.terma = {
+          enable = true;
+          agents.muse = {
+            enable = true;
+            manageFile = true;
           };
         };
       }
@@ -306,6 +327,10 @@ let
           type = types.str;
           default = "/home/test/.config";
         };
+        xdg.configFile = mkOption {
+          type = types.attrsOf types.anything;
+          default = { };
+        };
         programs.zsh = shellOptions;
         programs.bash = shellOptions;
         programs.fish = shellOptions;
@@ -405,6 +430,10 @@ let
                   enable = true;
                   manageFile = true;
                 };
+                muse = {
+                  enable = true;
+                  manageFile = true;
+                };
               };
             };
             claude-code = userClaude;
@@ -451,7 +480,7 @@ in
   inherit qa;
 
   checks = {
-    hm-all-7-standalone =
+    hm-all-8-standalone =
       let
         files = standalone.config.home.file;
         terma = standalone.config.programs.terma;
@@ -461,7 +490,7 @@ in
           ".gemini/config/hooks.json"
         ];
       in
-      check "hm-all-7-standalone"
+      check "hm-all-8-standalone"
         (
           [
             {
@@ -485,6 +514,12 @@ in
             ok = (files.${t}.force or false) == lib.elem t dropInTargets;
             msg = "${t} has force = ${lib.boolToString (files.${t}.force or false)}";
           }) termaTargets
+          ++ [
+            {
+              ok = standalone.config.xdg.configFile ? "muse/settings.json";
+              msg = "muse/settings.json is not in xdg.configFile";
+            }
+          ]
         )
         ''
           hf=${standalone.config.home-files}
@@ -497,6 +532,10 @@ in
           jq -e '.hooks.PermissionRequest | length == 1' "$hf/.codex/hooks.json" > /dev/null || fail "Codex hooks.json has no top-level hooks.PermissionRequest"
           jq -e 'has("statusLine") | not' "$hf/.claude/settings.json" > /dev/null || fail "Claude settings carry a statusLine"
           jq -e '.terma.PreInvocation | length == 1' "$hf/.gemini/config/hooks.json" > /dev/null || fail "Antigravity hooks.json lost the terma group"
+          m="$hf/.config/muse/settings.json"
+          [ -f "$m" ] || fail ".config/muse/settings.json is not a regular file"
+          jq -e '.schema_version == 1 and (.hooks | keys == ["Interrupt","PostToolBatch","PostToolUse","SessionEnd","SessionStart","Stop"])' "$m" > /dev/null || fail "Muse settings.json lost a hook event or schema_version"
+          grep -qF "'${terma.termaPath}' hook --user muse-stop" "$m" || fail "Muse hooks do not run the profile's terma"
           grep -qF "'${terma.termaPath}' hook --user" "$hf/.claude/settings.json" || fail "Claude hooks do not run the profile's terma"
           grep -qF '"hookCommand":["${terma.termaPath}","hook"]' "$hf/.pi/agent/extensions/terma.ts" || fail "the Pi extension does not run the profile's terma"
         '';
@@ -517,6 +556,12 @@ in
               ".codex/hooks.json"
               ".gemini/config/hooks.json"
             ]
+          ++ [
+            {
+              ok = !(safeDefaults.config.xdg.configFile ? "muse/settings.json");
+              msg = "muse/settings.json is in xdg.configFile";
+            }
+          ]
           ++ map
             (w: {
               ok = hasWarning safeDefaults w;
@@ -526,15 +571,33 @@ in
               "programs.terma.agents.claude: programs.claude-code is disabled"
               "programs.terma.agents.codex: programs.codex is disabled (or this Home Manager version lacks programs.codex.hooks)"
               "programs.terma.agents.antigravity: Home Manager writes no ~/.gemini/config/hooks.json"
+              "programs.terma.agents.muse: Home Manager writes no ~/.config/muse/settings.json"
             ]
           ++ [
             {
-              ok = lib.length (lib.filter (lib.hasPrefix "programs.terma") safeDefaults.config.warnings) == 3;
+              ok = lib.length (lib.filter (lib.hasPrefix "programs.terma") safeDefaults.config.warnings) == 4;
               msg = "warnings: ${toString safeDefaults.config.warnings}";
             }
           ]
         )
-        "";
+        ''
+          [ ! -e ${safeDefaults.config.home-files}/.config/muse/settings.json ] || fail "Home Manager wrote .config/muse/settings.json"
+        '';
+
+    hm-muse-xdg-config-home =
+      check "hm-muse-xdg-config-home"
+        [
+          {
+            ok = failedAssertions customXdg == [ ] && !(lib.any (lib.hasPrefix "programs.terma") customXdg.config.warnings);
+            msg = "assertions ${toString (failedAssertions customXdg)}, warnings ${toString customXdg.config.warnings}";
+          }
+        ]
+        ''
+          hf=${customXdg.config.home-files}
+          [ -f "$hf/cfg/muse/settings.json" ] || fail "no settings.json under xdg.configHome"
+          [ ! -e "$hf/.config/muse/settings.json" ] || fail "settings.json also went to .config"
+          jq -e '.schema_version == 1 and (.hooks.Stop | length == 1)' "$hf/cfg/muse/settings.json" > /dev/null || fail "Muse settings.json under xdg.configHome is wrong"
+        '';
 
     hm-merged-upstream =
       check "hm-merged-upstream"

@@ -36,6 +36,7 @@ let
     claude = configs.mkClaudeSettings { inherit (c) termaPath relayAddr; };
     codex = configs.mkCodexHooks { inherit (c) termaPath; };
     antigravity = configs.mkAntigravityHooks { inherit (c) termaPath; };
+    muse = configs.mkMuseSettings { inherit (c) termaPath; };
     shells = lib.genAttrs [ "zsh" "bash" "fish" ] configs.mkCopilotShellBlock;
     dropIns = "${mkDropIns {
       inherit terma;
@@ -74,6 +75,10 @@ runCommand "terma-declarative-drift"
       jq -S ".[$i].antigravity" "$exp" > want.json
       cmp -s got.json want.json || { diff got.json want.json >&2; fail "$name: Antigravity hooks drifted"; }
 
+      content "$name.json" "~/.config/muse/settings.json" | jq -S . > got.json
+      jq -S ".[$i].muse" "$exp" > want.json
+      cmp -s got.json want.json || { diff got.json want.json >&2; fail "$name: Muse settings drifted"; }
+
       for pair in "zsh ~/.zshrc" "bash ~/.bashrc" "fish ~/.config/fish/conf.d/terma.fish"; do
         set -- $pair
         content "$name.json" "$2" > got.txt
@@ -88,9 +93,9 @@ runCommand "terma-declarative-drift"
       done
     done
 
-    jq -e '[.[].agent] | sort == ["antigravity","claude","codex","copilot","grok","omp","pi"]' profile.json > /dev/null \
+    jq -e '[.[].agent] | sort == ["antigravity","claude","codex","copilot","grok","muse","omp","pi"]' profile.json > /dev/null \
       || fail "terma prints agents $(jq -c '[.[].agent]' profile.json)"
-    covered='["~/.claude/settings.json","~/.codex/hooks.json","~/.gemini/config/hooks.json","~/.zshrc","~/.bashrc","~/.config/fish/conf.d/terma.fish","~/.pi/agent/extensions/terma.ts","~/.omp/agent/extensions/terma-omp.ts","~/.grok/hooks/terma.json","~/.copilot/hooks/terma.json"]'
+    covered='["~/.claude/settings.json","~/.codex/hooks.json","~/.gemini/config/hooks.json","~/.config/muse/settings.json","~/.zshrc","~/.bashrc","~/.config/fish/conf.d/terma.fish","~/.pi/agent/extensions/terma.ts","~/.omp/agent/extensions/terma-omp.ts","~/.grok/hooks/terma.json","~/.copilot/hooks/terma.json"]'
     left=$(jq -c --argjson c "$covered" '[.[] | .files[] | .target] - $c' profile.json)
     [ "$left" = '["~/.gemini/antigravity-cli/settings.json"]' ] || fail "files nix-terma leaves out: $left"
     missing=$(jq -c --argjson c "$covered" '$c - [.[] | .files[] | .target]' profile.json)

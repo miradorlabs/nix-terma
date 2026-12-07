@@ -512,5 +512,161 @@
     "fish": "# >>> terma launch copilot >>>\n# Runs copilot through terma, which adds its telemetry settings; without terma it runs as before.\nif not functions -q copilot\n    function copilot\n        if command -q terma\n            terma launch copilot -- $argv\n        else\n            command copilot $argv\n        end\n    end\nend\n# <<< terma launch copilot <<<\n",
     "zsh": "# >>> terma launch copilot >>>\n# Runs copilot through terma, which adds its telemetry settings; without terma it runs as before.\ncase \"$(command -v copilot 2>/dev/null)\" in\n/* | \"\") eval 'copilot() {\n  if command -v terma >/dev/null 2>&1; then\n    terma launch copilot -- \"$@\"\n  else\n    command copilot \"$@\"\n  fi\n}' ;;\nesac\n# <<< terma launch copilot <<<\n"
   },
+  "muse": {
+    "bare": {
+      "hooks": {
+        "Interrupt": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-interrupt || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PostToolBatch": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-post-tool-batch || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-post-tool-use || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "async": false,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-session-end || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-session-start || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "async": false,
+                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user muse-stop || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ]
+      },
+      "schema_version": 1
+    },
+    "path": {
+      "hooks": {
+        "Interrupt": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-interrupt || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PostToolBatch": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-post-tool-batch || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-post-tool-use || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "async": false,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-session-end || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "async": true,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-session-start || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "async": false,
+                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user muse-stop || true",
+                "timeout": 10,
+                "type": "command"
+              }
+            ]
+          }
+        ]
+      },
+      "schema_version": 1
+    }
+  },
   "version": "0.0.0"
 }

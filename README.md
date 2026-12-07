@@ -37,6 +37,7 @@ passes on the new commit.
       copilot.enable = true;
       pi.enable = true;
       omp.enable = true;
+      muse.enable = true;
     };
   };
 }
@@ -62,22 +63,24 @@ Nix install.
 | Copilot CLI | `~/.copilot/hooks/terma.json` and a `copilot` launcher in each shell Home Manager manages | VS Code's `settings.json` |
 | Pi | `~/.pi/agent/extensions/terma.ts` | nothing; the extension asks `terma relay auth-header` for the token |
 | OMP | `~/.omp/agent/extensions/terma-omp.ts` | `~/.omp/agent/.env` |
+| Muse Code | nothing, unless `manageFile = true` | `~/.config/muse/settings.json` |
 
 The four drop-in files (Grok, Copilot, Pi and OMP hooks and extensions) set `force = true`,
 so a copy an earlier `curl | bash` install left behind is replaced on the first switch.
 
-### Claude Code, Codex and Antigravity without their Home Manager modules
+### Claude Code, Codex, Antigravity and Muse Code without their Home Manager modules
 
 When `programs.claude-code` or `programs.codex` is off, the module writes no file for that
 agent and warns, so `terma setup` can merge Terma's settings into the file you already have.
-Antigravity has no Home Manager module, so the same holds for it. To let Home Manager own
-the file instead, set `agents.<name>.manageFile = true`. That replaces the whole file, so
-keep anything else you need in it through Home Manager.
+Antigravity and Muse Code have no Home Manager module, so the same holds for them. To let
+Home Manager own the file instead, set `agents.<name>.manageFile = true`. That replaces the
+whole file, so keep anything else you need in it through Home Manager. Muse Code's file goes
+under `xdg.configHome`, where Muse Code looks for it.
 
 To compose the settings yourself, `nix-terma.lib` has `mkClaudeSettings`, `mkCodexHooks`,
-`mkAntigravityHooks` and `mkCopilotShellBlock`. Merge them with `lib.mkMerge` or by
-concatenating each hook event's list, not with `lib.recursiveUpdate`, which drops one side's
-hooks.
+`mkAntigravityHooks`, `mkMuseSettings` and `mkCopilotShellBlock`. Merge them with
+`lib.mkMerge` or by concatenating each hook event's list, not with `lib.recursiveUpdate`,
+which drops one side's hooks.
 
 ### Options
 
@@ -86,8 +89,8 @@ hooks.
 | `programs.terma.package` | terma for your system | `null` when terma is installed another way, such as `environment.systemPackages` |
 | `programs.terma.termaPath` | `${home.profileDirectory}/bin/terma`, or `terma` when `package = null` | The terma the hooks run: an absolute path or a name on PATH. Never a `/nix/store` path |
 | `programs.terma.relayAddr` | `127.0.0.1:43180` | A loopback `host:port`. When you change it, run `terma setup --relay-addr <addr>` so the relay listens there |
-| `programs.terma.agents.<name>.enable` | `false` | `claude`, `codex`, `grok`, `antigravity`, `copilot`, `pi`, `omp` |
-| `programs.terma.agents.{claude,codex,antigravity}.manageFile` | `false` | Write the agent's file read-only instead of leaving it to `terma setup` |
+| `programs.terma.agents.<name>.enable` | `false` | `claude`, `codex`, `grok`, `antigravity`, `copilot`, `pi`, `omp`, `muse` |
+| `programs.terma.agents.{claude,codex,antigravity,muse}.manageFile` | `false` | Write the agent's file read-only instead of leaving it to `terma setup` |
 | `programs.terma.agents.copilot.shells` | `null` | `null` wires every shell Home Manager manages; `[]` none |
 
 `termaPath` and `relayAddr` are strings, not paths, so nothing is copied into the store.
@@ -126,6 +129,11 @@ hooks.
   so terma looks at `$ZDOTDIR/.zshrc`.
 - **Custom relay address.** After changing `relayAddr`, run
   `terma setup --relay-addr <addr>` once.
+- **Muse Code with `manageFile = true`.** Muse Code runs hooks without your environment, so
+  `terma setup` writes `TERMA_ENV`, and any `TERMA_CONFIG_DIR`, `TERMA_STATE_DIR` or
+  `XDG_DATA_HOME` moved from its default, into each Muse hook. The read-only file has none
+  of them, so with any of those set, `terma doctor` reports Muse's hooks out of date. Leave
+  `manageFile` off in that case.
 
 ## NixOS without Home Manager
 

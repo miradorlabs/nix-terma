@@ -18,7 +18,7 @@ export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.4}"
 GOBIN_DIR="$(go env GOROOT)/bin"
 export PATH="$GOBIN_DIR:$PATH"
 FISH_PATH_LINE="fish_add_path --move --prepend \"\$HOME/.local/bin\""
-HARNESSES=claude,codex,grok,antigravity,copilot,pi,omp
+HARNESSES=claude,codex,grok,antigravity,copilot,pi,omp,muse
 
 say() { printf '\n=== %s\n' "$*"; }
 fail() { echo "QA FAIL: $*" >&2; exit 1; }
@@ -289,6 +289,7 @@ make_stubs() {
   stub copilot "GitHub Copilot CLI 1.0.118"
   stub pi "1.6.1"
   stub omp "omp 19.1.1"
+  stub muse "1.4.25"
 }
 
 seed_home() {
@@ -311,7 +312,7 @@ check_gen1_files() {
   store_link "$PROFILE_BIN"
   file -L "$PROFILE_BIN" | grep -q "ELF 64-bit.*statically linked" || fail "$PROFILE_BIN is not the static terma"
   for t in .claude/settings.json .codex/hooks.json .grok/hooks/terma.json .gemini/config/hooks.json .copilot/hooks/terma.json \
-    .pi/agent/extensions/terma.ts .omp/agent/extensions/terma-omp.ts .bashrc .config/fish/config.fish; do
+    .pi/agent/extensions/terma.ts .omp/agent/extensions/terma-omp.ts .config/muse/settings.json .bashrc .config/fish/config.fish; do
     store_link "$HOME/$t"
   done
   store_link "$ZSH_DOTDIR/.zshrc"
@@ -326,6 +327,7 @@ check_gen1_files() {
   jq -e '.hooks.hooks == null and ([.hooks.PostToolUse[].hooks[].command] | any(. == "echo mine") and any(test("codex-post-tool-use")))' "$HOME/.codex/hooks.json" > /dev/null || fail "Codex hooks.json"
   pass "Codex hooks.json: user and Terma PostToolUse at the top level"
   jq -e '.terma.PreInvocation | length == 1' "$HOME/.gemini/config/hooks.json" > /dev/null || fail "Antigravity hooks.json"
+  jq -e '.schema_version == 1 and (.hooks | length == 6)' "$HOME/.config/muse/settings.json" > /dev/null || fail "Muse settings.json"
   for f in "$ZSH_DOTDIR/.zshrc" "$HOME/.bashrc" "$HOME/.config/fish/config.fish"; do
     grep -qF "terma launch copilot" "$f" || fail "no Copilot launcher in $f"
   done
@@ -379,7 +381,7 @@ phase_lifecycle() {
   load_env
   start_gateway
 
-  say "terma setup, all 7 agents, against the read-only Home Manager files"
+  say "terma setup, all 8 agents, against the read-only Home Manager files"
   setup_all
   pass "setup exit 0, no /nix/store warning"
   local token_file="$HOME/.local/state/terma/relay/token"
@@ -391,7 +393,7 @@ phase_lifecycle() {
   grep -q 'hooks.state' "$HOME/.codex/config.toml" || fail "config.toml has no [hooks.state]"
   grep -c 'trusted_hash' "$HOME/.codex/config.toml" | sed 's/^/  trusted hooks: /'
   jq -e '.statusLine.command == "echo custom-sl"' "$HOME/.claude/settings.json" > /dev/null || fail "the user's statusLine changed"
-  for t in .claude/settings.json .codex/hooks.json .grok/hooks/terma.json .gemini/config/hooks.json .copilot/hooks/terma.json .pi/agent/extensions/terma.ts .omp/agent/extensions/terma-omp.ts; do
+  for t in .claude/settings.json .codex/hooks.json .grok/hooks/terma.json .gemini/config/hooks.json .copilot/hooks/terma.json .pi/agent/extensions/terma.ts .omp/agent/extensions/terma-omp.ts .config/muse/settings.json; do
     store_link "$HOME/$t" > /dev/null
   done
   pass "writable secret files written; read-only files left as Home Manager made them"

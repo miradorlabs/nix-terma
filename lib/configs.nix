@@ -4,7 +4,8 @@ let
 
   defaultRelayAddr = "127.0.0.1:43180";
 
-  shellQuote = s: "'" + builtins.replaceStrings [ "'" ] [ "'\\''" ] s + "'";
+  escapeQuotes = builtins.replaceStrings [ "'" ] [ "'\\''" ];
+  shellQuote = s: "'" + escapeQuotes s + "'";
 
   octet = "(0|[1-9][0-9]{0,2})";
   validRelayAddr =
@@ -28,11 +29,20 @@ let
       form = if isPath termaPath then "path" else "bare";
       quotedPlaceholder =
         if isPath termaPath then "'/__TERMA_PATH_PLACEHOLDER__'" else "'__TERMA_BARE_PLACEHOLDER__'";
+      nestedPlaceholder = escapeQuotes quotedPlaceholder;
       replaceTokens =
         s:
         builtins.replaceStrings
-          [ quotedPlaceholder "http://${defaultRelayAddr}" ]
-          [ (shellQuote termaPath) "http://${relayAddr}" ]
+          [
+            nestedPlaceholder
+            quotedPlaceholder
+            "http://${defaultRelayAddr}"
+          ]
+          [
+            (escapeQuotes (shellQuote termaPath))
+            (shellQuote termaPath)
+            "http://${relayAddr}"
+          ]
           s;
       mapStrings =
         v:
@@ -56,6 +66,7 @@ in
   mkClaudeSettings = render data.claude;
   mkCodexHooks = render data.codex;
   mkAntigravityHooks = render data.antigravity;
+  mkMuseSettings = render data.muse;
   mkCopilotShellBlock =
     shell:
     data.copilotShells.${shell}
