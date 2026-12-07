@@ -4,7 +4,7 @@
       "terma": {
         "PostInvocation": [
           {
-            "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user antigravity-post-invocation || true",
+            "command": "sh -c 'command -v '\\''__TERMA_BARE_PLACEHOLDER__'\\'' >/dev/null 2>&1 && '\\''__TERMA_BARE_PLACEHOLDER__'\\'' hook --user antigravity-post-invocation || true'",
             "timeout": 10,
             "type": "command"
           }
@@ -13,7 +13,7 @@
           {
             "hooks": [
               {
-                "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user antigravity-post-tool-use || true",
+                "command": "sh -c 'command -v '\\''__TERMA_BARE_PLACEHOLDER__'\\'' >/dev/null 2>&1 && '\\''__TERMA_BARE_PLACEHOLDER__'\\'' hook --user antigravity-post-tool-use || true'",
                 "timeout": 10,
                 "type": "command"
               }
@@ -23,14 +23,14 @@
         ],
         "PreInvocation": [
           {
-            "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user antigravity-pre-invocation || true",
+            "command": "sh -c 'command -v '\\''__TERMA_BARE_PLACEHOLDER__'\\'' >/dev/null 2>&1 && '\\''__TERMA_BARE_PLACEHOLDER__'\\'' hook --user antigravity-pre-invocation || true'",
             "timeout": 10,
             "type": "command"
           }
         ],
         "Stop": [
           {
-            "command": "command -v '__TERMA_BARE_PLACEHOLDER__' >/dev/null 2>&1 && '__TERMA_BARE_PLACEHOLDER__' hook --user antigravity-stop || true",
+            "command": "sh -c 'command -v '\\''__TERMA_BARE_PLACEHOLDER__'\\'' >/dev/null 2>&1 && '\\''__TERMA_BARE_PLACEHOLDER__'\\'' hook --user antigravity-stop || true'",
             "timeout": 10,
             "type": "command"
           }
@@ -41,7 +41,7 @@
       "terma": {
         "PostInvocation": [
           {
-            "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user antigravity-post-invocation || true",
+            "command": "sh -c '[ -x '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' ] && '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' hook --user antigravity-post-invocation || true'",
             "timeout": 10,
             "type": "command"
           }
@@ -50,7 +50,7 @@
           {
             "hooks": [
               {
-                "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user antigravity-post-tool-use || true",
+                "command": "sh -c '[ -x '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' ] && '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' hook --user antigravity-post-tool-use || true'",
                 "timeout": 10,
                 "type": "command"
               }
@@ -60,14 +60,14 @@
         ],
         "PreInvocation": [
           {
-            "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user antigravity-pre-invocation || true",
+            "command": "sh -c '[ -x '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' ] && '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' hook --user antigravity-pre-invocation || true'",
             "timeout": 10,
             "type": "command"
           }
         ],
         "Stop": [
           {
-            "command": "[ -x '/__TERMA_PATH_PLACEHOLDER__' ] && '/__TERMA_PATH_PLACEHOLDER__' hook --user antigravity-stop || true",
+            "command": "sh -c '[ -x '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' ] && '\\''/__TERMA_PATH_PLACEHOLDER__'\\'' hook --user antigravity-stop || true'",
             "timeout": 10,
             "type": "command"
           }
@@ -668,5 +668,5 @@
       "schema_version": 1
     }
   },
-  "version": "0.0.0"
+  "version": "0.4.0"
 }
