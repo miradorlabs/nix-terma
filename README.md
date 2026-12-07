@@ -45,8 +45,9 @@ passes on the new commit.
 
 Then run `home-manager switch`, and `terma setup` once. Setup signs you in, starts the
 local relay, and writes the files that hold the relay's token: `~/.codex/config.toml`,
-`~/.grok/config.toml`, `~/.omp/agent/.env` and VS Code's `settings.json`. Home Manager
-never writes those. Setup treats the read-only files Home Manager wrote as already done.
+`~/.grok/config.toml`, `~/.omp/agent/.env`, OpenCode's `terma.js` plugin and VS Code's
+`settings.json`. Home Manager never writes those. Setup treats the read-only files Home
+Manager wrote as already done.
 
 Run `terma doctor` to check. It says terma updates through Nix: update the `nix-terma`
 input (`nix flake update nix-terma`) and switch again. `terma update` will not replace a
@@ -67,6 +68,9 @@ Nix install.
 
 The four drop-in files (Grok, Copilot, Pi and OMP hooks and extensions) set `force = true`,
 so a copy an earlier `curl | bash` install left behind is replaced on the first switch.
+
+The module has no OpenCode option. OpenCode's hooks and the relay's token share one plugin
+file, so `terma setup` writes it.
 
 ### Claude Code, Codex, Antigravity and Muse Code without their Home Manager modules
 
@@ -141,12 +145,13 @@ which drops one side's hooks.
 environment.systemPackages = [ nix-terma.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 ```
 
-Or `nix profile install github:miradorlabs/nix-terma`. Then run `terma setup`, which writes
-the agents' files itself. With the overlay, `nixpkgs.overlays = [ nix-terma.overlays.default ]`
+Or `nix profile add github:miradorlabs/nix-terma`. On Lix, or Nix before 2.30, use
+`nix profile install github:miradorlabs/nix-terma`. Then run `terma setup`, which writes the
+agents' files itself. With the overlay, `nixpkgs.overlays = [ nix-terma.overlays.default ]`
 adds `pkgs.terma`.
 
 For another config manager, `terma setup --print-config` prints every agent's
-configuration.
+configuration except OpenCode's, which `terma setup` writes.
 
 ## Platforms
 
